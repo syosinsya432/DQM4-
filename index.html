@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>DQM4 アクセ強化＆探索計算機</title>
+<title>DQM4 アクセサリー強化＆探索計算機</title>
 <style>
   body { font-family: sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 12px; }
   .box { max-width: 500px; margin: 0 auto; background: #1e293b; border: 2px solid #38bdf8; border-radius: 12px; padding: 14px; }
@@ -34,17 +34,21 @@
 </head>
 <body>
 <div class="box">
-  <h1>💎 DQM4 アクセ強化＆探索計算機</h1>
-
-  <div id="manageBox" class="panel" style="display:none; background:#0f172a; border:1px solid #475569;">
-    <div style="font-size:0.8rem; color:#38bdf8; margin-bottom:6px;">⚙ アクセサリー候補の追加・削除</div>
+  <h1>💎 DQM4 アクセサリー強化＆探索計算機</h1>
+    <div id="manageBox" class="panel" style="display:none; background:#0f172a; border:1px solid #475569;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+      <span style="font-size:0.8rem; color:#38bdf8;">⚙ アクセサリー候補の追加・削除</span>
+      <div style="display:flex; gap:6px;">
+        <button type="button" id="btnClearAcc" style="background:none; border:1px solid #64748b; color:#94a3b8; font-size:0.75rem; border-radius:4px;">全消去</button>
+        <button type="button" id="btnCloseManage" style="background:none; border:1px solid #64748b; color:#94a3b8; font-size:0.75rem; border-radius:4px;">閉じる</button>
+      </div>
+    </div>
     <div style="display:flex; gap:6px; margin-bottom:6px;">
-      <input type="text" id="newAcc" placeholder="アクセ名を入力">
+      <input type="text" id="newAcc" placeholder="アクセサリー名を入力">
       <button type="button" id="btnAddAcc" style="background:#0284c7; color:#fff; border:none; border-radius:6px; padding:0 12px;">追加</button>
     </div>
     <div id="tagArea"></div>
   </div>
-
   <div class="panel">
     <div class="row">
       <div class="col" style="flex:2;">
@@ -365,6 +369,16 @@ el("btnAddAcc").onclick = () => {
   if (v && !accList.includes(v)) { accList.unshift(v); save(); drawTags(); }
   el("newAcc").value = "";
 };
+el("btnClearAcc").onclick = () => {
+  if (!accList.length) return;
+  if (confirm("アクセサリー候補をすべて削除しますか？")) {
+    accList = [];
+    save();
+    drawTags();
+  }
+};
+
+el("btnCloseManage").onclick = () => { el("manageBox").style.display = "none"; };
 
 function showAccSug() {
   const q = norm(el("accIn").value.trim());
