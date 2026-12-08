@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>DQM4 アクセサリー強化＆探索計算機</title>
+<style>
+  body { font-family: sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 12px; }
+  .box { max-width: 500px; margin: 0 auto; background: #1e293b; border: 2px solid #38bdf8; border-radius: 12px; padding: 14px; }
+  h1 { font-size: 1.1rem; text-align: center; color: #38bdf8; margin: 0 0 12px; border-bottom: 1px solid #334155; padding-bottom: 8px; }
+  .panel { background: #273549; padding: 12px; border-radius: 8px; margin-bottom: 14px; }
+  .row { display: flex; gap: 8px; margin-bottom: 10px; }
+  .col { flex: 1; position: relative; }
+  label { display: flex; justify-content: space-between; font-size: 0.78rem; color: #cbd5e1; margin-bottom: 4px; }
+  .link { color: #38bdf8; background: none; border: none; font-size: 0.75rem; text-decoration: underline; padding: 0; }
+  input, textarea { width: 100%; box-sizing: border-box; padding: 10px; font-size: 0.95rem; border-radius: 6px; border: 1px solid #475569; background: #0f172a; color: #fff; }
+  .sug { position: absolute; top: 100%; left: 0; right: 0; background: #0f172a; border: 1px solid #38bdf8; max-height: 190px; overflow-y: auto; z-index: 999; display: none; }
+  .sug-item { padding: 10px; border-bottom: 1px solid #1e293b; display: flex; justify-content: space-between; font-size: 0.9rem; }
+  .sug-item:active { background: #1d4ed8; }
+  .preview { background: #0f172a; border: 1px dashed #38bdf8; padding: 8px; border-radius: 6px; margin-bottom: 10px; font-size: 0.8rem; display: none; white-space: pre-line; line-height: 1.45; }
+  .btn { width: 100%; padding: 12px; font-size: 1rem; font-weight: bold; background: #0284c7; color: #fff; border: none; border-radius: 8px; }
+  .btn-sub { padding: 8px 12px; font-size: 0.8rem; font-weight: bold; background: #334155; color: #f8fafc; border: 1px solid #64748b; border-radius: 6px; }
+  h2 { font-size: 0.92rem; color: #fbbf24; margin: 14px 0 8px; display: flex; justify-content: space-between; align-items: center; }
+  .card { background: #0f172a; border: 1px solid #fbbf24; border-radius: 8px; padding: 10px; margin-bottom: 14px; }
+  .rec-card { background: #0f172a; border: 1px solid #4ade80; border-radius: 8px; padding: 10px; margin-bottom: 14px; }
+  .rec-item { padding: 8px 0; border-bottom: 1px solid #1e293b; }
+  .rec-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .rec-head { display: flex; justify-content: space-between; align-items: center; font-weight: bold; font-size: 0.88rem; color: #4ade80; }
+  .rec-sub { font-size: 0.72rem; color: #94a3b8; }
+  .rec-mats { font-size: 0.78rem; color: #e2e8f0; margin-top: 4px; line-height: 1.4; }
+  .mat-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #1e293b; font-size: 0.85rem; }
+  .mat-row input { width: 55px; padding: 4px; text-align: right; }
+  .loc-badge { font-size: 0.72rem; color: #38bdf8; margin-top: 3px; line-height: 1.3; }
+  .plan-row { background: #273549; padding: 8px 10px; border-radius: 6px; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; font-size: 0.82rem; }
+  .del-btn { background: #ef4444; color: #fff; border: none; border-radius: 4px; padding: 5px 8px; margin-left: 6px; flex-shrink: 0; }
+  .tag { display: inline-block; background: #1e293b; border: 1px solid #475569; border-radius: 12px; padding: 3px 8px; margin: 3px; font-size: 0.75rem; }
+  .search-box { background: #1e293b; border: 1px solid #38bdf8; border-radius: 8px; padding: 10px; margin-bottom: 14px; }
+  .spot-res { font-size: 0.8rem; color: #e2e8f0; margin-top: 8px; line-height: 1.5; white-space: pre-line; }
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>💎 DQM4 アクセサリー強化＆探索計算機</h1>
+    <div id="manageBox" class="panel" style="display:none; background:#0f172a; border:1px solid #475569;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+      <span style="font-size:0.8rem; color:#38bdf8;">⚙ アクセサリー候補の追加・削除</span>
+      <div style="display:flex; gap:6px;">
+        <button type="button" id="btnClearAcc" style="background:none; border:1px solid #64748b; color:#94a3b8; font-size:0.75rem; border-radius:4px;">全消去</button>
+        <button type="button" id="btnCloseManage" style="background:none; border:1px solid #64748b; color:#94a3b8; font-size:0.75rem; border-radius:4px;">閉じる</button>
+      </div>
+    </div>
+    <div style="display:flex; gap:6px; margin-bottom:6px;">
+      <input type="text" id="newAcc" placeholder="アクセサリー名を入力">
+      <button type="button" id="btnAddAcc" style="background:#0284c7; color:#fff; border:none; border-radius:6px; padding:0 12px;">追加</button>
+    </div>
+    <div id="tagArea"></div>
+  </div>
+  <div class="panel">
+    <div class="row">
+      <div class="col" style="flex:2;">
+        <label><span>アクセサリー名</span><button type="button" class="link" id="btnToggle">⚙ 候補追加/削除</button></label>
+        <input type="text" id="accIn" placeholder="タップで候補表示" autocomplete="off">
+        <div id="accSug" class="sug"></div>
+      </div>
+      <div class="col" style="flex:1;">
+        <label>個数</label>
+        <input type="number" id="cntIn" value="1" min="1">
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col">
+        <label>特性1（＋） ※任意・検索候補あり</label>
+        <input type="text" id="trt1In" placeholder="例：ひかり、コツ（1つ目）" autocomplete="off">
+        <div id="trt1Sug" class="sug"></div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col">
+        <label>特性2（＋＋） ※任意・検索候補あり</label>
+        <input type="text" id="trt2In" placeholder="例：ブレイク、経験値（2つ目）" autocomplete="off">
+        <div id="trt2Sug" class="sug"></div>
+      </div>
+    </div>
+
+    <div id="prevBox" class="preview"></div>
+    <button type="button" class="btn" id="btnAddPlan">＋ 強化リストに追加</button>
+  </div>
+
+  <h2>📊 必要素材の合計 ＆ 探索入手先</h2>
+  <div id="sumArea" class="card"></div>
+
+  <h2>🏆 おすすめ探索場所 TOP3</h2>
+  <div id="recArea" class="rec-card"></div>
+
+  <h2>🧭 探索先・素材 逆引き検索</h2>
+  <div class="search-box">
+    <input type="text" id="spotIn" placeholder="素材名 または 探索場所名（例：オリハルコン、魔巣）" autocomplete="off">
+    <div id="spotRes" class="spot-res">上の欄に素材名や探索ステージ名を入れると入手場所・ドロップ素材を一覧表示します。</div>
+  </div>
+
+  <h2><span>📋 登録中のプラン</span><button type="button" id="btnClear" style="background:none; border:1px solid #64748b; color:#94a3b8; font-size:0.75rem; border-radius:4px;">全消去</button></h2>
+  <div id="planArea"></div>
+
+  <h2><span>💾 データ引き継ぎ・バックアップ</span></h2>
+  <div class="panel" style="background:#0f172a; border:1px solid #475569;">
+    <div style="display:flex; gap:8px; margin-bottom:8px;">
+      <button type="button" class="btn-sub" id="btnExport" style="flex:1;">📤 引き継ぎテキスト出力</button>
+      <button type="button" class="btn-sub" id="btnImport" style="flex:1;">📥 テキストから復元</button>
+    </div>
+    <textarea id="bkText" rows="3" placeholder="「出力」を押すとここに引き継ぎコードが出ます。復元する時はここにコードを貼って「復元」を押してください。" style="font-size:0.75rem;"></textarea>
+  </div>
+</div>
+
+<script>
+const RAW_DATA = `
+ときどきバイキルト|ときどきばいきると|10000|アレキサンドライト:3,ドラゴンのツノ:6,つけもの石:10
+ときどきスカラ|ときどきすから|10000|たそがれの樹木:3,まじゅうの皮:6,小さなこうら:10
+ときどきピオラ|ときどきぴおら|10000|天使のソーマ:3,ちょうのはね:6,かぜきりのはね:10
+ときどきインテ|ときどきいんて|10000|やみのなみだ:3,まほうの樹木:6,白い貝がら:10
+ときどきまもりの霧|ときどきまもりのきり|10000|せいじゃのはい:3,やわらかウール:6,ふさふさの毛皮:10
+ちからため|ちからため|10000|オリハルコン:3,するどい爪:6,小さなうろこ:10
+癒やしの力|いやしのちから|5000|かがやきそう:6,けものの皮:10,どうのこうせき:10
+魔力の風|まりょくのかぜ|5000|まりょくの土:6,あまつゆのいと:10,きよめの水:10
+火のコツ|ひのこつ|15000|魔竜の皮:3,オリハルコン:3,赤い宝石:6
+水のコツ|みずのこつ|15000|スライムのかんむり:3,にじいろの布きれ:3,赤いサンゴ:6
+風のコツ|かぜのこつ|15000|アレキサンドライト:3,ときのすいしょう:3,みかわしそう:6
+地のコツ|ちのこつ|15000|オリハルコン:3,アレキサンドライト:3,ヘビーメタル:6
+爆発のコツ|ばくはつのこつ|15000|魔竜の皮:3,せいじゃのはい:3,せいれいせき:6
+氷結のコツ|ひょうけつのこつ|15000|ときのすいしょう:3,やみのなみだ:3,やわらかウール:6
+電撃のコツ|でんげきのこつ|15000|にじいろの布きれ:3,たそがれの樹木:3,いかずちのたま:6
+光のコツ|ひかりのこつ|15000|スライムのかんむり:3,天使のソーマ:3,ひかりの石:6
+闇のコツ|やみのこつ|15000|やみのなみだ:3,たそがれの樹木:3,やみの樹木:6
+回復のコツ|かいふくのこつ|15000|せいじゃのはい:3,天使のソーマ:3,かがやきそう:6
+ギャンブルボディ|ぎゃんぶるぼでぃ|10000|オリハルコン:3,プラチナこうせき:6,ホワイトパール:10
+やいばのボディ|やいばのぼでぃ|10000|魔竜の皮:3,するどい爪:6,きれいな枝:10
+どくどくボディ|どくどくぼでぃ|10000|たそがれの樹木:3,緑の宝石:6,ガマのあぶら:10
+ヘロヘロボディ|へろへろぼでぃ|10000|魔竜の皮:3,よるのとばり:6,みがきずな:10
+スヤスヤボディ|すやすやぼでぃ|10000|ときのすいしょう:3,青い宝石:6,ブルーアイ:10
+ぐるぐるボディ|ぐるぐるぼでぃ|10000|にじいろの布きれ:3,さとりそう:6,うるわしきのこ:10
+ビリビリボディ|びりびりぼでぃ|10000|天使のソーマ:3,黄色の宝石:6,ホワイトパール:10
+マホキテボディ|まほきてぼでぃ|10000|やみのなみだ:3,まりょくの土:6,ようせいの綿花:10
+キラキラボディ|きらきらぼでぃ|10000|スライムのかんむり:3,かがやきそう:6,かがやきの樹液:10
+みかわしアップ小|みかわしあっぷしょう|1000|かぜきりのはね:5,しおかぜ草:5,ガマのあぶら:5
+みかわしアップ大|みかわしあっぷだい|5000|みかわしそう:6,かぜきりのはね:10,しおかぜ草:10
+アンチみかわし|あんちみかわし|5000|赤い宝石:6,スライムゼリー:10,ふしぎな海草:10
+会心率アップ小|かいしんりつあっぷしょう|1000|てっこうせき:5,小さなうろこ:5,こおりの樹木:5
+会心率アップ大|かいしんりつあっぷだい|5000|プラチナこうせき:6,てっこうせき:10,小さなうろこ:10
+ピンチで会心|ぴんちでかいしん|5000|ドラゴンのツノ:6,レッドアイ:10,ふしぎなひだね:10
+魔力暴走率アップ小|まりょくぼうそうりつあっぷしょう|1000|ふしぎな海草:5,こうもりのはね:5,ブルーアイ:5
+魔力暴走率アップ大|まりょくぼうそうりつあっぷだい|5000|まほうの樹木:6,ふしぎな海草:10,こうもりのはね:10
+ピンチで魔力暴走|ぴんちでまりょくぼうそう|5000|やみの樹木:6,パープルアイ:10,ようせいの綿花:10
+自動HP回復|じどうhpかいふく|1000|けものの皮:5,どうのこうせき:5,コットン草:5
+自動MP回復|じどうmpかいふく|1000|あまつゆのいと:5,きよめの水:5,かがやきの樹液:5
+消費MPせつやく|しょうひmpせつやく|1000|ふしぎなひだね:5,コットン草:5,うるわしきのこ:5
+スライムキラー|すらいむきらー|5000|赤いサンゴ:6,スライムゼリー:10,ブルーアイ:10
+ドラゴンキラー|どらごんきらー|5000|ドラゴンのツノ:6,小さなうろこ:10,グリーンアイ:10
+魔獣キラー|まじゅうきらー|5000|まじゅうの皮:6,けものの皮:10,ふさふさの毛皮:10
+自然キラー|しぜんきらー|5000|まほうの樹木:6,こおりの樹木:10,しおかぜ草:10
+悪魔キラー|あくまきらー|5000|ひかりの石:6,こうもりのはね:10,ようせいの綿花:10
+ゾンビキラー|ぞんびきらー|5000|せいれいせき:6,けもののホネ:10,へびのぬけがら:10
+物質キラー|ぶっしつきらー|5000|プラチナこうせき:6,どうのこうせき:10,かがみ石:10
+？？？キラー|はてなきらー|5000|紫の宝石:6,パープルアイ:10,ふしぎなひだね:10
+メタルハンター|めたるはんたー|1000|パープルアイ:5,小さなこうら:5,てっこうせき:5
+メタルキラー|めたるきらー|5000|ヘビーメタル:6,あまつゆのいと:10,ふしぎなひだね:10
+どく攻撃|どくこうげき|10000|たそがれの樹木:3,緑の宝石:6,グリーンアイ:10
+ショック攻撃|しょっくこうげき|10000|魔竜の皮:3,よるのとばり:6,白い貝がら:10
+ねむり攻撃|ねむりこうげき|10000|ときのすいしょう:3,青い宝石:6,イエローアイ:10
+こんらん攻撃|こんらんこうげき|10000|にじいろの布きれ:3,さとりそう:6,けもののホネ:10
+マヒ攻撃|まひこうげき|10000|天使のソーマ:3,黄色の宝石:6,けものの皮:10
+ザキ攻撃|ざきこうげき|10000|せいじゃのはい:3,紫の宝石:6,へびのぬけがら:10
+ミラクル攻撃|みらくるこうげき|10000|アレキサンドライト:3,かがやきそう:6,きよめの水:10
+マホトラ攻撃|まほとらこうげき|10000|やみのなみだ:3,まりょくの土:6,みがきずな:10
+プレッシャー|ぷれっしゃー|10000|やみのなみだ:3,いかずちのたま:6,こおりの樹木:10
+きょうせんし|きょうせんし|3000|さとりそう:6,うるわしきのこ:10,けもののホネ:10
+ねがえり|ねがえり|3000|青い宝石:6,ブルーアイ:10,イエローアイ:10
+たいでんたいしつ|たいでんたいしつ|3000|黄色の宝石:6,ホワイトパール:10,けものの皮:10
+ツッコミ|つっこみ|10000|たそがれの樹木:3,まじゅうの皮:6,あやかしそう:10
+セラピー|せらぴー|10000|せいじゃのはい:3,やわらかウール:6,コットン草:10
+星のおくりもの|ほしのおくりもの|10000|天使のソーマ:3,ミスリルこうせき:6,レッドアイ:10
+くじけぬ心|くじけぬこころ|5000|ひかりの石:6,どうのこうせき:10,ガマのあぶら:10
+てんしのきまぐれ|てんしのきまぐれ|5000|かがやきそう:6,ようせいの綿花:10,へびのぬけがら:10
+しっぺがえし|しっぺがえし|15000|オリハルコン:3,にじいろの布きれ:3,やみの樹木:6
+とうそうほんのう|とうそうほんのう|5000|ドラゴンのツノ:6,てっこうせき:10,レッドアイ:10
+ぼうえいほんのう|ぼうえいほんのう|5000|まじゅうの皮:6,小さなこうら:10,グリーンアイ:10
+かいひほんのう|かいひほんのう|5000|みかわしそう:6,かぜきりのはね:10,パープルアイ:10
+背水の陣|はいすいのじん|5000|せいれいせき:6,かがみ石:10,かがやきの樹液:10
+ファイターズハイ|ふぁいたーずはい|5000|プラチナこうせき:6,ガマのあぶら:10,きれいな枝:10
+マジシャンズハイ|まじしゃんずはい|5000|まほうの樹木:6,あまつゆのいと:10,ふしぎな海草:10
+経験値アップ小|けいけんちあっぷしょう|1000|スライムゼリー:5,ふさふさの毛皮:5,グリーンアイ:5
+経験値アップ中|けいけんちあっぷちゅう|5000|ヘビーメタル:6,スライムゼリー:10,ふさふさの毛皮:10
+経験値アップ大|けいけんちあっぷだい|10000|スライムのかんむり:3,ヘビーメタル:6,スライムゼリー:10
+ゴールドアップ小|ごーるどあっぷしょう|1000|かがやきの樹液:5,きれいな枝:5,かがみ石:5
+ゴールドアップ中|ごーるどあっぷちゅう|5000|いかずちのたま:6,かがやきの樹液:10,きれいな枝:10
+ゴールドアップ大|ごーるどあっぷだい|10000|オリハルコン:3,いかずちのたま:6,かがやきの樹液:10
+アイテム%アップ小|あいてむぱーせんとあっぷしょう|1000|レッドアイ:5,つけもの石:5,へびのぬけがら:5
+アイテム%アップ中|あいてむぱーせんとあっぷちゅう|5000|赤いサンゴ:6,レッドアイ:10,つけもの石:10
+アイテム%アップ大|あいてむぱーせんとあっぷだい|10000|アレキサンドライト:3,赤いサンゴ:6,レッドアイ:10
+スカウト%アップ|すかうとぱーせんとあっぷ|5000|ミスリルこうせき:6,白い貝がら:10,きよめの水:10
+火ブレイク小|ひぶれいくしょう|5000|赤い宝石:6,ふしぎなひだね:10,レッドアイ:10
+水ブレイク小|みずぶれいくしょう|5000|赤いサンゴ:6,きよめの水:10,あまつゆのいと:10
+風ブレイク小|かぜぶれいくしょう|5000|みかわしそう:6,かぜきりのはね:10,しおかぜ草:10
+地ブレイク小|ちぶれいくしょう|5000|ヘビーメタル:6,てっこうせき:10,コットン草:10
+爆発ブレイク小|ばくはつぶれいくしょう|5000|せいれいせき:6,どうのこうせき:10,つけもの石:10
+氷結ブレイク小|ひょうけつぶれいくしょう|5000|やわらかウール:6,こおりの樹木:10,ふさふさの毛皮:10
+電撃ブレイク小|でんげきぶれいくしょう|5000|いかずちのたま:6,イエローアイ:10,スライムゼリー:10
+光ブレイク小|ひかりぶれいくしょう|5000|ひかりの石:6,かがみ石:10,かがやきの樹液:10
+闇ブレイク小|やみぶれいくしょう|5000|やみの樹木:6,こうもりのはね:10,あやかしそう:10
+弱体化ブレイク小|じゃくたいかぶれいくしょう|5000|するどい爪:6,小さなこうら:10,小さなうろこ:10
+幻惑ブレイク小|げんわくぶれいくしょう|5000|ちょうのはね:6,あやかしそう:10,パープルアイ:10
+封じブレイク小|ふうじぶれいくしょう|5000|ミスリルこうせき:6,ふしぎな海草:10,きれいな枝:10
+MP吸収ブレイク小|mpきゅうしゅうぶれいくしょう|5000|まりょくの土:6,ようせいの綿花:10,みがきずな:10
+こんらんブレイク小|こんらんぶれいくしょう|5000|さとりそう:6,うるわしきのこ:10,けもののホネ:10
+ねむりブレイク小|ねむりぶれいくしょう|5000|青い宝石:6,ブルーアイ:10,イエローアイ:10
+マヒブレイク小|まひぶれいくしょう|5000|黄色の宝石:6,ホワイトパール:10,けものの皮:10
+休みブレイク小|やすみぶれいくしょう|5000|よるのとばり:6,みがきずな:10,白い貝がら:10
+どくブレイク小|どくぶれいくしょう|5000|緑の宝石:6,ガマのあぶら:10,グリーンアイ:10
+即死ブレイク小|そくしぶれいくしょう|5000|紫の宝石:6,けもののホネ:10,へびのぬけがら:10
+火ガード小|ひがーどしょう|5000|赤い宝石:6,ふしぎなひだね:10,レッドアイ:10
+水ガード小|みずがーどしょう|5000|赤いサンゴ:6,きよめの水:10,あまつゆのいと:10
+風ガード小|かぜがーどしょう|5000|みかわしそう:6,かぜきりのはね:10,しおかぜ草:10
+地ガード小|ちがーどしょう|5000|ヘビーメタル:6,てっこうせき:10,コットン草:10
+爆発ガード小|ばくはつがーどしょう|5000|せいれいせき:6,どうのこうせき:10,つけもの石:10
+氷結ガード小|ひょうけつがーどしょう|5000|やわらかウール:6,こおりの樹木:10,ふさふさの毛皮:10
+電撃ガード小|でんげきがーどしょう|5000|いかずちのたま:6,イエローアイ:10,スライムゼリー:10
+光ガード小|ひかりがーどしょう|5000|ひかりの石:6,かがみ石:10,かがやきの樹液:10
+闇ガード小|やみがーどしょう|5000|やみの樹木:6,こうもりのはね:10,あやかしそう:10
+弱体化ガード小|じゃくたいかがーどしょう|5000|するどい爪:6,小さなこうら:10,小さなうろこ:10
+幻惑ガード小|げんわくがーどしょう|5000|ちょうのはね:6,あやかしそう:10,パープルアイ:10
+封じガード小|ふうじがーどしょう|5000|ミスリルこうせき:6,ふしぎな海草:10,きれいな枝:10
+MP吸収ガード小|mpきゅうしゅうがーどしょう|5000|まりょくの土:6,ようせいの綿花:10,みがきずな:10
+こんらんガード小|こんらんがーどしょう|5000|さとりそう:6,うるわしきのこ:10,けもののホネ:10
+ねむりガード小|ねむりがーどしょう|5000|青い宝石:6,ブルーアイ:10,イエローアイ:10
+マヒガード小|まひがーどしょう|5000|黄色の宝石:6,ホワイトパール:10,けものの皮:10
+休みガード小|やすみがーどしょう|5000|よるのとばり:6,みがきずな:10,白い貝がら:10
+どくガード小|どくがーどしょう|5000|緑の宝石:6,ガマのあぶら:10,グリーンアイ:10
+即死ガード小|そくしがーどしょう|5000|紫の宝石:6,けもののホネ:10,へびのぬけがら:10
+`;
+const SPOT_DATA = `
+こうもりのはね|カレキ地方, 沈黙のほこら, トコナッツ海岸, うずしお海底, 沈没船, タイボク地方, からくり屋敷
+スライムゼリー|カレキ地方, 沈黙のほこら, トコナッツ海岸, うずしお海底, 沈没船, カレキの町
+ふさふさの毛皮|カレキ地方, 沈黙のほこら, トコナッツ海岸, タイジュ地方, カレキの町
+あやかしそう|カレキ地方, 沈没船, からくり屋敷, タイジュ地方, カレキの町
+みがきずな|カレキ地方, 沈黙のほこら, トコナッツ海岸, うずしお海底, 沈没船, タイボク地方, からくり屋敷
+かがみ石|カレキ地方, うずしお海底, ジュヒョウ地方
+イエローアイ|タイジュ地方, パインパレス
+てっこうせき|カレキ地方, うずしお海底, タイボク地方, からくり屋敷
+うるわしきのこ|カレキ地方, タイボク地方
+小さなうろこ|カレキ地方, 沈黙のほこら, カレキの町
+けもののホネ|カレキ地方, 沈黙のほこら, トコナッツ海岸, うずしお海底, 沈没船
+ようせいの綿花|カレキ地方, タイボク地方, タイジュ地方
+ガマのあぶら|カレキ地方, 沈黙のほこら, カレキの町
+けものの皮|カレキ地方, 沈黙のほこら, トコナッツ海岸, うずしお海底, 沈没船, カレキの町
+あまつゆのいと|カレキ地方, 沈黙のほこら, トコナッツ海岸, うずしお海底, 沈没船, タイボク地方, カレキの町
+レッドアイ|タイジュ地方, 豊作の神殿
+パープルアイ|ジュヒョウ地方, わざわいの塔
+白い貝がら|トコナッツ海岸, うずしお海底, 沈没船
+かがやきの樹液|カレキ地方, 沈黙のほこら, タイボク地方, からくり屋敷, タイジュ地方, カレキの町
+ホワイトパール|トコナッツ海岸, うずしお海底, 沈没船
+どうのこうせき|カレキ地方, トコナッツ海岸, うずしお海底, タイボク地方, からくり屋敷
+きよめの水|カレキ地方, 沈黙のほこら, タイボク地方, カレキの町
+きれいな枝|カレキ地方, トコナッツ海岸, うずしお海底, 沈没船, タイボク地方, からくり屋敷
+かぜきりのはね|カレキ地方, トコナッツ海岸, ジュヒョウ地方, カレキの町
+コットン草|カレキ地方, タイボク地方, タイジュ地方, カレキの町
+つけもの石|カレキ地方, うずしお海底, タイボク地方, からくり屋敷
+ふしぎなひだね|タイボク地方, からくり屋敷, わざわいの塔
+へびのぬけがら|カレキ地方, 沈黙のほこら, トコナッツ海岸, うずしお海底, 沈没船, タイボク地方, からくり屋敷
+グリーンアイ|タイボク地方, からくり屋敷
+元気玉|わざわいの塔, 豊作の神殿
+いかずちのたま|カレキ地方, からくり屋敷, ジュヒョウ地方, わざわいの塔, 豊作の神殿
+こおりの樹木|ジュヒョウ地方, わざわいの塔
+しおかぜ草|トコナッツ海岸, うずしお海底, 沈没船, カレキの町
+ヘビーメタル|タイボク地方, からくり屋敷, ジュヒョウ地方, わざわいの塔, タイジュ地方, 豊作の神殿, 愁嘆の魔巣
+まりょくの土|からくり屋敷, タイジュ地方, 豊作の神殿, 愁嘆の魔巣
+やわらかウール|カレキ地方, タイボク地方, からくり屋敷, ジュヒョウ地方, わざわいの塔, タイジュ地方
+よるのとばり|タイボク地方, ジュヒョウ地方, タイジュ地方, パインパレス, 愁嘆の魔巣
+するどい爪|タイボク地方, からくり屋敷, ジュヒョウ地方, タイジュ地方, 豊作の神殿, 愁嘆の魔巣
+ちょうのはね|タイボク地方, からくり屋敷, ジュヒョウ地方, わざわいの塔, タイジュ地方, 豊作の神殿, 愁嘆の魔巣
+緑の宝石|タイボク地方, からくり屋敷, 愁嘆の魔巣
+ふしぎな海草|トコナッツ海岸, うずしお海底, 沈没船
+たそがれの樹木|タイジュ地方, パインパレス, 豊作の神殿, 愁嘆の魔巣
+プラチナこうせき|タイボク地方, からくり屋敷, ジュヒョウ地方, わざわいの塔, タイジュ地方, 豊作の神殿
+赤い宝石|タイジュ地方, 豊作の神殿, 愁嘆の魔巣
+まほうの樹木|タイボク地方, からくり屋敷, ジュヒョウ地方, わざわいの塔, タイジュ地方, 豊作の神殿, 愁嘆の魔巣
+かがやきそう|タイボク地方, ジュヒョウ地方, タイジュ地方, 豊作の神殿
+にじいろの布きれ|からくり屋敷, タイジュ地方, 豊作の神殿, 愁嘆の魔巣
+アレキサンドライト|ジュヒョウ地方, わざわいの塔, タイジュ地方, 豊作の神殿, 愁嘆の魔巣
+スライムのかんむり|タイジュ地方, パインパレス, 豊作の神殿, 愁嘆の魔巣
+せいじゃのはい|からくり屋敷, ジュヒョウ地方, わざわいの塔, タイジュ地方, パインパレス, 豊作の神殿, 愁嘆の魔巣
+まじゅうの皮|ジュヒョウ地方, わざわいの塔, タイジュ地方, パインパレス, 豊作の神殿, 愁嘆の魔巣
+ミスリルこうせき|タイボク地方, からくり屋敷, ジュヒョウ地方, わざわいの塔, タイジュ地方, 豊作の神殿, 愁嘆の魔巣
+小さなこうら|トコナッツ海岸, うずしお海底, 沈没船, タイボク地方
+ときのすいしょう|ジュヒョウ地方, タイジュ地方, 豊作の神殿, 愁嘆の魔巣
+赤いサンゴ|トコナッツ海岸, うずしお海底, 沈没船
+ひかりの石|タイボク地方, わざわいの塔, 豊作の神殿
+さとりそう|タイボク地方, からくり屋敷
+やみのなみだ|パインパレス, 豊作の神殿, 愁嘆の魔巣
+黄色の宝石|タイジュ地方, パインパレス, 愁嘆の魔巣
+魔竜の皮|ジュヒョウ地方, わざわいの塔, タイジュ地方, パインパレス, 豊作の神殿, 愁嘆の魔巣
+天使のソーマ|タイボク地方, からくり屋敷, 豊作の神殿, 愁嘆の魔巣
+やみの樹木|愁嘆の魔巣
+みかわしそう|タイボク地方, からくり屋敷
+ブルーアイ|トコナッツ海岸, うずしお海底, 沈没船
+青い宝石|トコナッツ海岸, うずしお海底, 沈没船, 愁嘆の魔巣
+せいれいせき|からくり屋敷, ジュヒョウ地方, 豊作の神殿
+紫の宝石|ジュヒョウ地方, わざわいの塔, 愁嘆の魔巣
+ドラゴンのツノ|タイボク地方, からくり屋敷, ジュヒョウ地方, わざわいの塔, タイジュ地方, 豊作の神殿
+オリハルコン|トコナッツ海岸, ジュヒョウ地方, わざわいの塔, タイジュ地方, パインパレス, 豊作の神殿, 愁嘆の魔巣
+`;
+const TRAITS = RAW_DATA.trim().split("\n").map(line => {
+  const parts = line.split("|");
+  const mats = parts.at(3).split(",").map(item => {
+    const pair = item.split(":");
+    return { name: pair.at(0), qty: Number(pair.at(1)) };
+  });
+  return { name: parts.at(0), yomi: parts.at(1), gold: Number(parts.at(2)), mats: mats };
+});
+
+const SPOTS = {};
+const LOC_MAP = {};
+const SPOT_LIST = SPOT_DATA.trim().split("\n").map(line => {
+  const parts = line.split("|");
+  const mat = parts.at(0).trim();
+  const loc = parts.at(1).trim();
+  SPOTS[mat] = loc;
+  loc.split(",").map(s => s.trim()).forEach(l => {
+    if (!LOC_MAP[l]) LOC_MAP[l] = [];
+    if (!LOC_MAP[l].includes(mat)) LOC_MAP[l].push(mat);
+  });
+  return { mat: mat, loc: loc };
+});
+
+let accList = "力のかんむり,守りのかんむり,素早さのかんむり,賢さのかんむり,命のかんむり,不思議のかんむり,力の首かざり,守りの首かざり,素早さの首かざり,賢さの首かざり,万能のゆびわ,ほしふるうでわ".split(",");
+let plans = new Array();
+let inv = {};
+let selT1 = null;
+let selT2 = null;
+
+try {
+  const a = JSON.parse(localStorage.getItem("dq4_a8")); if (Array.isArray(a)) accList = a;
+  const p = JSON.parse(localStorage.getItem("dq4_p8")); if (Array.isArray(p)) plans = p;
+  const i = JSON.parse(localStorage.getItem("dq4_i8")); if (i) inv = i;
+} catch(e) {}
+
+function save() {
+  try {
+    localStorage.setItem("dq4_a8", JSON.stringify(accList));
+    localStorage.setItem("dq4_p8", JSON.stringify(plans));
+    localStorage.setItem("dq4_i8", JSON.stringify(inv));
+  } catch(e) {}
+}
+
+function norm(s) {
+  return String(s).replace(/[\u30a1-\u30f6]/g, m => String.fromCharCode(m.charCodeAt(0) - 0x60)).toLowerCase();
+}
+
+const el = id => document.getElementById(id);
+
+el("btnToggle").onclick = () => {
+  el("manageBox").style.display = el("manageBox").style.display === "block" ? "none" : "block";
+  drawTags();
+};
+
+function drawTags() {
+  el("tagArea").innerHTML = "";
+  accList.forEach((name, idx) => {
+    const sp = document.createElement("span");
+    sp.className = "tag";
+    sp.textContent = name + " ";
+    const x = document.createElement("b");
+    x.textContent = "×";
+    x.style.color = "#f87171";
+    x.onclick = () => { accList.splice(idx, 1); save(); drawTags(); };
+    sp.appendChild(x);
+    el("tagArea").appendChild(sp);
+  });
+}
+
+el("btnAddAcc").onclick = () => {
+  const v = el("newAcc").value.trim();
+  if (v && !accList.includes(v)) { accList.unshift(v); save(); drawTags(); }
+  el("newAcc").value = "";
+};
+el("btnClearAcc").onclick = () => {
+  if (!accList.length) return;
+  if (confirm("アクセサリー候補をすべて削除しますか？")) {
+    accList = [];
+    save();
+    drawTags();
+  }
+};
+
+el("btnCloseManage").onclick = () => { el("manageBox").style.display = "none"; };
+
+function showAccSug() {
+  const q = norm(el("accIn").value.trim());
+  const list = accList.filter(a => !q || norm(a).includes(q));
+  el("accSug").innerHTML = "";
+  if (!list.length) { el("accSug").style.display = "none"; return; }
+  list.forEach(a => {
+    const d = document.createElement("div");
+    d.className = "sug-item";
+    d.textContent = a;
+    d.onclick = () => { el("accIn").value = a; el("accSug").style.display = "none"; };
+    el("accSug").appendChild(d);
+  });
+  el("accSug").style.display = "block";
+}
+el("accIn").oninput = showAccSug;
+el("accIn").onfocus = showAccSug;
+
+function updatePreview() {
+  if (!selT1 && !selT2) {
+    el("prevBox").style.display = "none";
+    return;
+  }
+  let lines = new Array();
+  if (selT1) {
+    lines.push("✨ 特性1（＋）: " + selT1.name + "（" + selT1.gold.toLocaleString() + "G）");
+    selT1.mats.forEach(m => {
+      const loc = SPOTS[m.name] ? " [" + SPOTS[m.name] + "]" : "";
+      lines.push("  ・" + m.name + " × " + m.qty + "個" + loc);
+    });
+  }
+  if (selT2) {
+    lines.push("✨ 特性2（＋＋）: " + selT2.name + "（" + selT2.gold.toLocaleString() + "G）");
+    selT2.mats.forEach(m => {
+      const loc = SPOTS[m.name] ? " [" + SPOTS[m.name] + "]" : "";
+      lines.push("  ・" + m.name + " × " + m.qty + "個" + loc);
+    });
+  }
+  el("prevBox").textContent = lines.join("\n");
+  el("prevBox").style.display = "block";
+}
+function setupTraitSearch(inputId, sugId, slot) {
+  const inp = el(inputId);
+  const sug = el(sugId);
+
+  function show() {
+    const q = norm(inp.value.trim());
+    const list = TRAITS.filter(t => !q || norm(t.name).includes(q) || norm(t.yomi).includes(q));
+    sug.innerHTML = "";
+    if (!list.length) { sug.style.display = "none"; return; }
+    list.forEach(t => {
+      const d = document.createElement("div");
+      d.className = "sug-item";
+      const s1 = document.createElement("span"); s1.textContent = t.name;
+      const s2 = document.createElement("span"); s2.textContent = t.gold.toLocaleString() + "G"; s2.style.color = "#94a3b8"; s2.style.fontSize = "0.75rem";
+      d.append(s1, s2);
+      d.onclick = () => {
+        if (slot === 1) selT1 = t; else selT2 = t;
+        inp.value = t.name;
+        sug.style.display = "none";
+        updatePreview();
+      };
+      sug.appendChild(d);
+    });
+    sug.style.display = "block";
+  }
+
+  inp.oninput = () => {
+    if (slot === 1) selT1 = null; else selT2 = null;
+    updatePreview();
+    show();
+  };
+  inp.onfocus = show;
+}
+
+setupTraitSearch("trt1In", "trt1Sug", 1);
+setupTraitSearch("trt2In", "trt2Sug", 2);
+
+el("spotIn").oninput = () => {
+  const q = norm(el("spotIn").value.trim());
+  if (!q) {
+    el("spotRes").textContent = "上の欄に素材名や探索ステージ名を入れると入手場所・ドロップ素材を一覧表示します。";
+    return;
+  }
+  const hits = SPOT_LIST.filter(item => norm(item.mat).includes(q) || norm(item.loc).includes(q));
+  if (!hits.length) {
+    el("spotRes").textContent = "該当する素材や探索場所は見つかりませんでした。";
+    return;
+  }
+  el("spotRes").textContent = hits.map(h => "・" + h.mat + " ➡ " + h.loc).join("\n");
+};
+
+document.addEventListener("click", e => {
+  if (e.target !== el("accIn") && !el("accSug").contains(e.target)) el("accSug").style.display = "none";
+  if (e.target !== el("trt1In") && !el("trt1Sug").contains(e.target)) el("trt1Sug").style.display = "none";
+  if (e.target !== el("trt2In") && !el("trt2Sug").contains(e.target)) el("trt2Sug").style.display = "none";
+});
+
+el("btnAddPlan").onclick = () => {
+  const acc = el("accIn").value.trim() || "名称未設定アクセ";
+  const cnt = parseInt(el("cntIn").value, 10) || 1;
+  if (!selT1) selT1 = TRAITS.find(t => t.name === el("trt1In").value.trim()) || null;
+  if (!selT2) selT2 = TRAITS.find(t => t.name === el("trt2In").value.trim()) || null;
+
+  if (!selT1 && !selT2) {
+    alert("候補から「特性1」または「特性2」を選択してください。");
+    return;
+  }
+  if (acc !== "名称未設定アクセ" && !accList.includes(acc)) accList.unshift(acc);
+
+  plans.push({ id: Date.now(), acc: acc, cnt: cnt, t1: selT1, t2: selT2 });
+  el("trt1In").value = ""; el("trt2In").value = "";
+  selT1 = null; selT2 = null;
+  el("prevBox").style.display = "none";
+  save(); render();
+};
+
+el("btnClear").onclick = () => {
+  if (confirm("強化プランをすべて削除しますか？")) { plans = new Array(); inv = {}; save(); render(); }
+};
+
+el("btnExport").onclick = () => {
+  const data = { a: accList, p: plans, i: inv };
+  const code = btoa(unescape(encodeURIComponent(JSON.stringify(data))));
+  el("bkText").value = code;
+  el("bkText").select();
+  try { document.execCommand("copy"); alert("引き継ぎテキストを出力し、クリップボードにコピーしました！"); }
+  catch(e) { alert("下の枠に出力されたテキストを全選択してコピーしてください。"); }
+};
+
+el("btnImport").onclick = () => {
+  const code = el("bkText").value.trim();
+  if (!code) { alert("復元したい引き継ぎテキストを下の枠に貼り付けてください。"); return; }
+  try {
+    const parsed = JSON.parse(decodeURIComponent(escape(atob(code))));
+    if (Array.isArray(parsed.a)) accList = parsed.a;
+    if (Array.isArray(parsed.p)) plans = parsed.p;
+    if (parsed.i && typeof parsed.i === "object") inv = parsed.i;
+    save();
+    render();
+    alert("データを復元しました！");
+  } catch(e) {
+    alert("テキストが正しくありません。欠けや余分な文字がないか確認してください。");
+  }
+};
+
+function renderRecommend(totals) {
+  const rec = el("recArea");
+  rec.innerHTML = "";
+
+  const neededMats = Object.keys(totals).filter(mat => (totals[mat] - (inv[mat] || 0)) > 0);
+  if (!neededMats.length) {
+    rec.textContent = plans.length ? "🎉 すべての必要素材が集まっています！" : "プランを追加するとおすすめ探索場所が表示されます";
+    rec.style.color = plans.length ? "#4ade80" : "#64748b";
+    rec.style.fontSize = "0.85rem";
+    rec.style.textAlign = "center";
+    return;
+  }
+
+  rec.style.color = "#f8fafc";
+  rec.style.textAlign = "left";
+
+  const candidates = Object.keys(LOC_MAP).map(loc => {
+    const allDrops = LOC_MAP[loc];
+    const matched = allDrops.filter(m => neededMats.includes(m));
+    return {
+      loc: loc,
+      matched: matched,
+      matchCount: matched.length,
+      totalDrops: allDrops.length
+    };
+  }).filter(c => c.matchCount > 0);
+
+  candidates.sort((a, b) => {
+    if (b.matchCount !== a.matchCount) return b.matchCount - a.matchCount;
+    return a.totalDrops - b.totalDrops;
+  });
+
+  const top3 = candidates.slice(0, 3);
+  const ranks = ["🥇 1位", "🥈 2位", "🥉 3位"];
+
+  top3.forEach((c, idx) => {
+    const item = document.createElement("div");
+    item.className = "rec-item";
+
+    const head = document.createElement("div");
+    head.className = "rec-head";
+    const title = document.createElement("span");
+    title.textContent = ranks[idx] + "：" + c.loc;
+    const badge = document.createElement("span");
+    badge.className = "rec-sub";
+    badge.textContent = "対象 " + c.matchCount + "種 / 全" + c.totalDrops + "種中";
+    head.append(title, badge);
+
+    const matsDiv = document.createElement("div");
+    matsDiv.className = "rec-mats";
+    matsDiv.textContent = "🎯 " + c.matched.map(m => m + "(あと" + (totals[m] - (inv[m] || 0)) + ")").join("、");
+
+    item.append(head, matsDiv);
+    rec.appendChild(item);
+  });
+}
+
+function render() {
+  const sum = el("sumArea");
+  const pln = el("planArea");
+  sum.innerHTML = ""; pln.innerHTML = "";
+
+  if (!plans.length) {
+    sum.textContent = "上のフォームから特性を選んで追加してください";
+    sum.style.color = "#64748b"; sum.style.fontSize = "0.85rem"; sum.style.textAlign = "center";
+    renderRecommend({});
+    return;
+  }
+  sum.style.color = "#f8fafc"; sum.style.textAlign = "left";
+
+  const totals = {};
+  let gold = 0;
+  plans.forEach(p => {
+    if (p.t1) {
+      gold += p.t1.gold * p.cnt;
+      p.t1.mats.forEach(m => { totals[m.name] = (totals[m.name] || 0) + (m.qty * p.cnt); });
+    }
+    if (p.t2) {
+      gold += p.t2.gold * p.cnt;
+      p.t2.mats.forEach(m => { totals[m.name] = (totals[m.name] || 0) + (m.qty * p.cnt); });
+    }
+  });
+
+  const gBar = document.createElement("div");
+  gBar.style.cssText = "background:#1e293b; padding:8px; border-radius:6px; margin-bottom:8px; display:flex; justify-content:space-between; color:#fde047; font-weight:bold; font-size:0.88rem;";
+  const g1 = document.createElement("span"); g1.textContent = "💰 必要ゴールド合計";
+  const g2 = document.createElement("span"); g2.textContent = gold.toLocaleString() + " G";
+  gBar.append(g1, g2);
+  sum.appendChild(gBar);
+
+  Object.keys(totals).forEach(mat => {
+    const req = totals[mat];
+    const own = inv[mat] || 0;
+    const diff = req - own;
+    const row = document.createElement("div");
+    row.className = "mat-row";
+
+    const left = document.createElement("div");
+    left.style.flex = "1";
+    const mName = document.createElement("div"); mName.style.fontWeight = "bold"; mName.textContent = mat;
+    const mReq = document.createElement("div"); mReq.style.cssText = "font-size:0.75rem; color:#94a3b8;"; mReq.textContent = "必要: " + req + "個";
+    left.append(mName, mReq);
+
+    if (SPOTS[mat]) {
+      const mLoc = document.createElement("div");
+      mLoc.className = "loc-badge";
+      mLoc.textContent = "🧭 " + SPOTS[mat];
+      left.appendChild(mLoc);
+    }
+
+    const right = document.createElement("div");
+    right.style.cssText = "display:flex; align-items:center; gap:6px; margin-left:8px;";
+    const inp = document.createElement("input");
+    inp.type = "number"; inp.value = own; inp.min = 0;
+    const st = document.createElement("span");
+    st.style.cssText = "min-width:65px; text-align:right; font-weight:bold; color:" + (diff <= 0 ? "#4ade80" : "#f87171");
+    st.textContent = diff <= 0 ? "達成！" : "あと" + diff + "個";
+
+    inp.oninput = () => {
+      inv[mat] = parseInt(inp.value, 10) || 0;
+      save();
+      const d = req - inv[mat];
+      st.style.color = d <= 0 ? "#4ade80" : "#f87171";
+      st.textContent = d <= 0 ? "達成！" : "あと" + d + "個";
+      renderRecommend(totals);
+    };
+    right.append("所持", inp, st);
+    row.append(left, right);
+    sum.appendChild(row);
+  });
+
+  renderRecommend(totals);
+
+  plans.forEach(p => {
+    const r = document.createElement("div");
+    r.className = "plan-row";
+    const info = document.createElement("div");
+
+    const tNames = new Array();
+    if (p.t1) tNames.push("＋" + p.t1.name);
+    if (p.t2) tNames.push("＋＋" + p.t2.name);
+
+    const mMap = {};
+    if (p.t1) p.t1.mats.forEach(m => { mMap[m.name] = (mMap[m.name] || 0) + (m.qty * p.cnt); });
+    if (p.t2) p.t2.mats.forEach(m => { mMap[m.name] = (mMap[m.name] || 0) + (m.qty * p.cnt); });
+
+    const t1 = document.createElement("div");
+    t1.style.fontWeight = "bold";
+    t1.textContent = p.acc + " (" + tNames.join(" / ") + ") ×" + p.cnt;
+
+    const t2 = document.createElement("div");
+    t2.style.cssText = "font-size:0.75rem; color:#94a3b8; margin-top:2px;";
+    t2.textContent = Object.keys(mMap).map(k => k + "×" + mMap[k]).join(" / ");
+
+    info.append(t1, t2);
+    const del = document.createElement("button");
+    del.className = "del-btn";
+    del.textContent = "削除";
+    del.onclick = () => { plans = plans.filter(x => x.id !== p.id); save(); render(); };
+    r.append(info, del);
+    pln.appendChild(r);
+  });
+}
+render();
+</script>
+
+<div style="max-width: 500px; margin: 14px auto 20px; padding: 10px 12px; background: #1e293b; border: 1px solid #334155; border-radius: 10px; text-align: center;">
+  <div style="font-size: 0.92rem; font-weight: bold; color: #38bdf8;">
+    制作：初心者
+  </div>
+  <div style="font-size: 0.7rem; color: #94a3b8; margin-top: 4px;">
+    ※個人作成ツールの為、アプデ等で一部データが異なる場合があります
+  </div>
+</div>
+
+</body>
+</html>
